@@ -1,0 +1,14 @@
+{
+  "required": true,
+  "package": "dev.bedrockshare.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "ChatScreenMixin",
+    "MinecraftTickMixin",
+    "PauseScreenMixin",
+    "ScreenAccessor"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

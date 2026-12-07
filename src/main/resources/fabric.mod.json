@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "bedrockshare",
+  "version": "${version}",
+  "name": "BedrockShare",
+  "description": "Shares your singleplayer world with Bedrock friends through the Xbox Live friends list.",
+  "authors": [
+    "aragasu"
+  ],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "dev.bedrockshare.BedrockShareClient"
+    ]
+  },
+  "mixins": [
+    {
+      "config": "bedrockshare.mixins.json",
+      "environment": "client"
+    }
+  ],
+  "depends": {
+    "fabricloader": ">=0.19.0",
+    "minecraft": "~26.3",
+    "java": ">=25"
+  }
+}

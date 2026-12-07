@@ -1,0 +1,7 @@
+build/
+.gradle/
+run/
+.cloud-attachments/
+.freebuff/
+backups/
+*.part
