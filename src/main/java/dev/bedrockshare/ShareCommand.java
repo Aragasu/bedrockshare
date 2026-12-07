@@ -10,6 +10,8 @@ import net.minecraft.client.Minecraft;
  *   /bedrockshare start      share with Geyser running headless (no window)
  *   /bedrockshare start gui  share with the Geyser console window open
  *   /bedrockshare stop       stop sharing
+ *   /bedrockshare friends    open the friends screen
+ *   /bedrockshare login      (re)sign in to Xbox Live
  * </pre>
  */
 public final class ShareCommand {
@@ -31,8 +33,8 @@ public final class ShareCommand {
         Minecraft mc = Minecraft.getInstance();
         switch (rest) {
             case "", "status" -> ShareSession.status();
-            case "start", "on" -> ShareSession.start(mc, false);
-            case "start gui", "on gui", "gui", "start nogui" -> ShareSession.start(mc, !rest.endsWith("nogui"));
+            case "start", "on", "start nogui", "on nogui" -> ShareSession.start(mc, false);
+            case "start gui", "on gui", "gui" -> ShareSession.start(mc, true);
             case "stop", "off" -> ShareSession.stop();
             case "friends", "friend" -> mc.setScreenAndShow(new FriendsScreen(mc.gui.screen()));
             case "login", "signin" -> XboxLive.beginLogin(code -> Tools.chat("sign in: " + code));

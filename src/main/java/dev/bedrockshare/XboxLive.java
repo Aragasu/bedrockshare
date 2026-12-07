@@ -19,10 +19,10 @@ import java.util.List;
 import java.util.function.Consumer;
 
 /**
- * Minimal Xbox Live client: device-code sign-in, friends list management and game invites.
+ * Minimal Xbox Live client: device-code sign-in and friends list management.
  *
  * <p>Runs entirely off the game thread (callers wrap it in a background thread) and stores only
- * a refresh token, in bedrockshare/xbox.json.</p>
+ * a refresh token, in bedrockshare/xbox/token.json.</p>
  */
 public final class XboxLive {
     /**
@@ -37,9 +37,6 @@ public final class XboxLive {
      * invalid_grant ("one or more scopes requested are unauthorized or expired").
      */
     private static final String SCOPE = "service::user.auth.xboxlive.com::MBI_SSL";
-    /** Minecraft Bedrock release title id. */
-    public static final String TITLE_ID = "1739947436";
-
     private static final HttpClient HTTP = HttpClient.newBuilder()
             .connectTimeout(Duration.ofSeconds(20))
             .build();
@@ -63,8 +60,6 @@ public final class XboxLive {
     private static final Object LOCK = new Object();
     private static String refreshToken;
     private static String xstsToken;
-    /** Token minted for the multiplayer relying party; carries the claims MPA wants. */
-    private static String xstsMpToken;
     private static String userHash;
     private static String gamertag;
     private static String xuid;
@@ -184,18 +179,6 @@ public final class XboxLive {
             xuid = displayClaims.has("xid") ? displayClaims.get("xid").getAsString() : xuid;
         }
 
-        // Multiplayer services (invites) reject the generic token with "Missing title Id claim",
-        // so ask for the multiplayer relying party as well. A failure here is not fatal: the
-        // social token above is what the friends list uses.
-        try {
-            JsonObject mp = xsts(userToken, "http://mp.xboxlive.com");
-            synchronized (LOCK) {
-                xstsMpToken = mp.get("Token").getAsString();
-            }
-        } catch (Exception e) {
-            BedrockShareClient.LOGGER.warn("multiplayer xsts failed: {}", e.toString());
-        }
-
         // Profile gives us the gamertag (and XUID when the claim was absent).
         JsonObject profile = get("https://profile.xboxlive.com/users/me/profile/settings?settings=Gamertag,XboxOneRep",
                 "3");
@@ -232,7 +215,7 @@ public final class XboxLive {
         return out;
     }
 
-    /** Resolves a gamertag to a XUID so it can be invited or removed. */
+    /** Resolves a gamertag to a XUID so it can be removed or added. */
     public static String resolve(String gamertag) throws Exception {
         ensureSignedInOrThrow();
         JsonObject profile = get("https://profile.xboxlive.com/users/gt(" + enc(gamertag)
@@ -250,43 +233,6 @@ public final class XboxLive {
     public static void removeFriend(String targetXuid) throws Exception {
         ensureSignedInOrThrow();
         request("DELETE", "https://social.xboxlive.com/users/me/people/xuid(" + targetXuid + ")", "", "3");
-    }
-
-    // ------------------------------------------------------------- invites
-
-    /**
-     * Sends a game invite. The connection string is what the console receives, so it carries the
-     * address it should connect to.
-     */
-    public static void invite(String targetXuid, String connectionString) throws Exception {
-        ensureSignedInOrThrow();
-        // The documented body is only invitedUsers + connectionString. Sending a "platform"
-        // field restricts the invite to one platform, so it is deliberately omitted: without it
-        // the invite is cross-platform and a console can act on it.
-        String conn = connectionString == null ? ShareSession.advertisedAddress() : connectionString;
-        String body = "{\"invitedUsers\":[\"" + targetXuid + "\"],\"connectionString\":\""
-                + conn.replace("\"", "") + "\"}";
-        String token;
-        String hash;
-        synchronized (LOCK) {
-            token = xstsMpToken != null ? xstsMpToken : xstsToken;
-            hash = userHash;
-        }
-        HttpRequest req = HttpRequest.newBuilder(
-                        URI.create("https://multiplayeractivity.xboxlive.com/titles/" + TITLE_ID + "/invites"))
-                .timeout(Duration.ofSeconds(25))
-                .header("Authorization", "XBL3.0 x=" + hash + ";" + token)
-                .header("Accept", "application/json")
-                .header("Accept-Language", "en-GB")
-                .header("Content-Type", "application/json")
-                .header("x-xbl-contract-version", "3")
-                .POST(HttpRequest.BodyPublishers.ofString(body))
-                .build();
-        HttpResponse<String> r = HTTP.send(req, HttpResponse.BodyHandlers.ofString());
-        if (r.statusCode() / 100 != 2) {
-            throw new IllegalStateException("MPA invite -> HTTP " + r.statusCode() + " " + r.body());
-        }
-        BedrockShareClient.LOGGER.info("invite to {} accepted: HTTP {} {}", targetXuid, r.statusCode(), r.body());
     }
 
     // -------------------------------------------------------------- plumbing

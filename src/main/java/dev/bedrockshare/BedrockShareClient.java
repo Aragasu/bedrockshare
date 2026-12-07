@@ -5,7 +5,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Entry point. Everything interesting happens in {@link Poller} (key handling) and
+ * Entry point. Everything interesting happens in {@link Poller} (per tick work) and
  * {@link ShareSession} (host lifecycle), both driven from the client tick.
  */
 public class BedrockShareClient implements ClientModInitializer {
@@ -14,6 +14,6 @@ public class BedrockShareClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         Runtime.getRuntime().addShutdownHook(new Thread(ShareSession::shutdown, "bedrockshare-stop"));
-        LOGGER.info("BedrockShare ready - press F9 in a singleplayer world to share it with Bedrock friends");
+        LOGGER.info("BedrockShare ready - Esc -> Bedrock Friends, or /bedrockshare start");
     }
 }
