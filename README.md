@@ -6,7 +6,7 @@ Share a singleplayer Java world with Bedrock Edition players from the pause menu
 Your world is opened to LAN, published to Xbox Live, and the players on your friends list join it
 from their Friends tab. No server to host.
 
-Status: 0.1.0-beta.2
+Status: 0.1.0-beta.3
 
 ## Requirements
 
