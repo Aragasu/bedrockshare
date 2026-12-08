@@ -1,19 +1,20 @@
 # BedrockShare
 
 Share a singleplayer Java world with Bedrock Edition players from the pause menu.
+(basically [Essential](https://modrinth.com/mod/essential) but with support for bedrock edition players)
 
 Your world is opened to LAN, published to Xbox Live, and the players on your friends list join it
-from their Friends tab. No server to host, no port forwarding, no extra accounts per player.
+from their Friends tab. No server to host.
 
 Status: 0.1.0-beta.2
 
 ## Requirements
 
-- Minecraft Java Edition 26.3, Fabric Loader 0.20.1+, Java 25
-- A Microsoft account for the host, signed in once
+- Minecraft Java Edition 26.3+, Fabric Loader 0.20.1+
+- A bedrock edition account for the host, signed in once
 - Guests must be Xbox friends with the host account
 - Consoles need their console's online subscription, for example Nintendo Switch Online on
-  Switch. That is a console requirement for all online play, not something this mod adds
+  Switch. That is a console requirement for all online play.
 
 ## Using it
 
@@ -21,20 +22,20 @@ Status: 0.1.0-beta.2
 2. Open **Esc -> Bedrock Friends**, or type `/bedrockshare friends`.
 3. Sign in. A code appears in chat; enter it at <https://www.microsoft.com/link>.
 4. Press **Host world**.
-5. Your friend opens **Friends** in Bedrock, selects your gamertag and presses **Join**.
+5. Your friend opens **Friends** in Bedrock, clicks the 3 dots next to your gamertag and presses **Join Game**.
 
 **Stop hosting** puts the world back the way it was. Closing the world stops everything too.
 
 ## Commands
 
-| Command | Effect |
-|---|---|
-| `/bedrockshare` | current state |
+| Command                     | Effect                                        |
+| --------------------------- | --------------------------------------------- |
+| `/bedrockshare`             | current state                                 |
 | `/bedrockshare start [gui]` | host the world (`gui` shows Geyser's console) |
-| `/bedrockshare stop` | stop hosting |
-| `/bedrockshare friends` | open the friends screen |
-| `/bedrockshare login` | sign in again |
-| `/bedrockshare status` | ports, address and child process health |
+| `/bedrockshare stop`        | stop hosting                                  |
+| `/bedrockshare friends`     | open the friends screen                       |
+| `/bedrockshare login`       | sign in again                                 |
+| `/bedrockshare status`      | ports, address and child process health       |
 
 ## Limits
 
@@ -46,11 +47,11 @@ Status: 0.1.0-beta.2
   password, so use an account you are comfortable broadcasting from.
 - While hosting, the world accepts players without Java authentication, because Bedrock players
   have no Java account. Stop hosting when you are finished.
+- Other java players can't join. Use [Essential](https://modrinth.com/mod/essential) or similar mods like [e4mc](https://modrinth.com/mod/e4mc) alongside bedrockshare to let java players join as well.
 
 ## Licenses
 
 BedrockShare is MIT licensed, see `LICENSE`. Geyser (MIT) and MCXboxBroadcast (GPL-3.0) are
-downloaded at runtime and run as separate processes, never bundled or linked, so their licenses do
-not apply to this project. Details in `THIRD-PARTY.md`.
+downloaded at runtime and run as separate processes, never bundled or linked, so their licenses do not apply to this project. Details in `THIRD-PARTY.md`.
 
 Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.
